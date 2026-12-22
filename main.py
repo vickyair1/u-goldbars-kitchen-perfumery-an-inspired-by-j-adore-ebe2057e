@@ -12,14 +12,38 @@ Use fragrance oils or essential oils. Put the base drops in the bottle first and
 Rest it in a dark cupboard 14 days, shaking once a day; it smells softest after day 10. Patch-test one drop inside your elbow and wait 24 hours; skip it if skin itches or reddens."""
 
 
+MAX_CHARS = 900
+EXPECTED_NOTES = (
+    "musk", "vanilla", "cedar", "blackberry",
+    "jasmine", "rose", "tuberose", "freesia",
+    "lily-of-the-valley", "orchid", "plum", "violet",
+    "pear", "bergamot", "mandarin", "melon", "peach", "magnolia",
+)
+
+
+def validate_recipe(text=RECIPE):
+    """Gate check: length cap and every named note present."""
+    assert text.strip(), "recipe must not be empty"
+    assert len(text) <= MAX_CHARS, f"recipe {len(text)} chars exceeds {MAX_CHARS}"
+    lowered = text.lower()
+    missing = [note for note in EXPECTED_NOTES if note not in lowered]
+    assert not missing, f"recipe missing notes: {', '.join(missing)}"
+    return text
+
+
+DEFAULT_OUTPUT = "/output/entry.txt"
+
+
 def deliver(path):
+    text = validate_recipe()
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as out:
-        out.write(RECIPE + "\n")
+        written = out.write(text + "\n")
+    assert written == len(text) + 1, "short write delivering recipe"
 
 
 def run():
-    deliver(sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt")
+    deliver(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUTPUT)
     return 0
 
 
